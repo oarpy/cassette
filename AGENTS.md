@@ -63,6 +63,7 @@ matugen/                  config + plantilla para usar matugen desde afuera
 scripts/                  install.sh, greeter-install.sh
 tests/                    harness headless: capturas, video, matugen
 docs/                     capturas y videos generados por los tests
+docs/logo/                logo en SVG y su guía de uso (docs/logo/README.md)
 assets/                   fuentes (OFL) y fondos de ejemplo
 ```
 

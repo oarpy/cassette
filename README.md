@@ -1,4 +1,9 @@
-# cassette
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/cassette-horizontal-dark.svg">
+    <img src="docs/logo/cassette-horizontal.svg" alt="cassette" width="360">
+  </picture>
+</h1>
 
 Un shell de escritorio para Wayland hecho en [Quickshell](https://quickshell.org),
 con **ocho estilos visuales intercambiables en caliente**. Cada uno trae **cuatro
