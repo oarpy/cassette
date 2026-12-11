@@ -3,6 +3,7 @@ import Quickshell
 import qs.config
 import qs.theme
 import qs.components
+import qs.modules.common
 import qs.modules.settings
 import qs.services
 

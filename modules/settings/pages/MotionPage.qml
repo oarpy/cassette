@@ -2,6 +2,7 @@ import QtQuick
 import qs.config
 import qs.theme
 import qs.components
+import qs.modules.common
 import qs.modules.settings
 
 Column {

@@ -50,6 +50,11 @@ Singleton {
         : style.palettes[paletteIndex]
     readonly property bool dark: palette.dark
 
+    // Every palette the active style offers, ready for pickers: the four
+    // curated ones plus the matugen one (pal is null until it is generated).
+    readonly property var paletteChoices: style.palettes.map((p, i) => ({ id: String(i), pal: p, name: p.name }))
+        .concat([{ id: "dynamic", name: "Dinámica", pal: Matugen.ready ? style.fromMaterial(style.dynamicDark ? Matugen.dark : Matugen.light, style.palettes[0]) : null }])
+
     // ----- animated tokens ---------------------------------------------------------
     // Every palette/style switch snapshots the tokens currently on screen and
     // tweens them towards the new target with a single animation, so the whole
@@ -125,6 +130,22 @@ Singleton {
     readonly property color decor1: lerpColor("decor1")
     readonly property color decor2: lerpColor("decor2")
     readonly property color decor3: lerpColor("decor3")
+
+    // Accent used as text (eyebrows, section titles). Some palettes pick an
+    // accent meant for fills (Bloque's yellow on cream); below 3:1 against the
+    // surface it falls back to the text colour. Decided on the target palette
+    // so it does not flicker mid-crossfade.
+    readonly property bool accentReadable: contrast(Qt.color(target.accent), Qt.color(target.surface)) >= 3
+    readonly property color accentText: accentReadable ? accent : text
+
+    function luminance(c) {
+        const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+    function contrast(a, b) {
+        const x = luminance(a), y = luminance(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
 
     // ----- typography -----------------------------------------------------------
     readonly property string fontDisplay: style.fontDisplay

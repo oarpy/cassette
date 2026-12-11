@@ -14,7 +14,7 @@ Column {
     Txt {
         visible: root.title !== ""
         role: "label"
-        color: Theme.accent
+        color: Theme.accentText
         text: root.title
         leftPadding: 4
     }
@@ -24,6 +24,8 @@ Column {
         height: box.implicitHeight + 8
         level: "high"
         elevated: false
+        // Tall groups: cap the radius so Pill does not turn them into stadiums.
+        radius: Math.min(Theme.radius, 28)
 
         Column {
             id: box
