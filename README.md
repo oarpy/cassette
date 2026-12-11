@@ -72,11 +72,29 @@ para las pruebas.
 
 ## Instalación
 
+cassette vive en `~/.config/quickshell/cassette`, que es donde Quickshell busca
+las configuraciones con nombre:
+
 ```bash
-git clone https://github.com/oarpy/cassette ~/src/cassette
-~/src/cassette/scripts/install.sh      # enlaza a ~/.config/quickshell/cassette
+git clone https://github.com/oarpy/cassette ~/.config/quickshell/cassette
+~/.config/quickshell/cassette/scripts/install.sh
 qs -c cassette
 ```
+
+El script crea `~/.config/cassette` (ajustes) y `~/.cache/cassette` (paleta de
+matugen) y copia los fondos de ejemplo a `~/Pictures/Wallpapers`. Si clonaste
+en otro lado, correlo desde ahí: clona el repo a `~/.config/quickshell/cassette`
+y después podés borrar la copia original. Para actualizar:
+
+```bash
+git -C ~/.config/quickshell/cassette pull
+```
+
+| Ruta                              | Qué guarda                       |
+|-----------------------------------|----------------------------------|
+| `~/.config/quickshell/cassette`   | el shell (este repo)             |
+| `~/.config/cassette/config.json`  | estilo, paleta, fondo y ajustes  |
+| `~/.cache/cassette/matugen.json`  | paleta dinámica generada         |
 
 ### Hyprland
 
