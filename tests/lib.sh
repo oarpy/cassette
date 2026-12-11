@@ -32,6 +32,8 @@ start_session() {
     rm -rf "$RUN"
     mkdir -p "$XDG_RUNTIME_DIR" "$CASSETTE_CONFIG_DIR" "$CASSETTE_CACHE_DIR" "$OUT"
     chmod 700 "$XDG_RUNTIME_DIR"
+    # Skip the first-run wizard unless a test asks for it (tests/welcome.sh).
+    [[ "${FIRST_RUN:-0}" == 1 ]] || echo '{"welcomeDone": true}' > "$CASSETTE_CONFIG_DIR/config.json"
 
     dbus-daemon --session --address="unix:path=$XDG_RUNTIME_DIR/bus" --fork --nopidfile >/dev/null
     export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
@@ -62,6 +64,7 @@ start_shell() {
 }
 
 ipc() { qs -p "$REPO" ipc call cassette "$@" >/dev/null; }
+status() { qs -p "$REPO" ipc call cassette status; }
 
 shot() {
     sleep "${SETTLE:-1.4}"
@@ -70,7 +73,7 @@ shot() {
 }
 
 qml_errors() {
-    grep -aE "WARN|ERROR" "$RUN/shell.log" | grep -avE "textinput|pipewire|DBus|FileView|dropped operation|Mpris" || true
+    grep -aE "WARN|ERROR" "$RUN/shell.log" | grep -avE "textinput|pipewire|DBus|FileView|dropped operation|Mpris|notification server|Registration will be attempted" || true
 }
 
 stop_all() {
