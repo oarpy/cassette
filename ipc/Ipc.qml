@@ -45,6 +45,11 @@ Scope {
         function welcomeStep(index: int): void { Panels.openWelcome(index); }
         function closeWelcome(): void { Panels.finishWelcome(); }
 
+        // greetd greeter: copy the current look to it now.
+        function syncGreeter(): string {
+            return GreeterSync.sync() ? "ok" : "el greeter no está instalado (" + GreeterSync.themeDir + ")";
+        }
+
         // Session
         function lock(): void { Power.lock(); }
         function unlock(): void { if (Config.demo) Power.locked = false; }

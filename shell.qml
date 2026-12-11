@@ -28,6 +28,8 @@ ShellRoot {
     // Touch the font singleton early so every family is registered before the
     // first frame.
     readonly property string fontsReady: Fonts.robotoFlex
+    // Start mirroring the look to the greetd greeter (idle if not installed).
+    readonly property bool greeterSync: GreeterSync.installed
 
     Wallpaper {}
     Bar {}
