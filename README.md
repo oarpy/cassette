@@ -66,6 +66,8 @@ papel, Cristal lo usa como luz detrás del vidrio.
 - **OSD** de volumen y brillo.
 - **Pantalla de bloqueo** con `ext-session-lock` y PAM, sacudida al fallar y
   animación de salida.
+- **Greeter para greetd** con el mismo diseño que el bloqueo, selector de
+  usuario y sesión, y tema sincronizado con tu escritorio.
 - **Ajustes**: galería de estilos, paletas, fondo y matugen, barra y dock,
   velocidad de animación, notificaciones, bloqueo.
 - **Fondos generativos** por estilo (formas que se transforman, burbujas,
@@ -145,6 +147,57 @@ cambiar de espacio usa `umbriel msg workspace-switch`. Asigná los mismos
 comandos `qs -c cassette ipc call cassette …` a atajos desde la configuración
 de Umbriel, y activá el desenfoque para las capas con prefijo `cassette-`.
 
+## Pantalla de inicio (greetd)
+
+cassette trae su propio greeter para [greetd](https://sr.ht/~kennylevinsen/greetd/).
+Es la pantalla donde iniciás sesión al encender la máquina. Usa los mismos
+estilos, paletas y animaciones que el shell y la misma tarjeta que la pantalla
+de bloqueo ([video](docs/videos/greeter.mp4)).
+
+| | | | |
+|---|---|---|---|
+| ![](docs/screenshots/expressive-greeter.webp) | ![](docs/screenshots/pill-greeter.webp) | ![](docs/screenshots/glass-greeter.webp) | ![](docs/screenshots/block-greeter.webp) |
+| ![](docs/screenshots/terminal-greeter.webp) | ![](docs/screenshots/y2k-greeter.webp) | ![](docs/screenshots/pixel-greeter.webp) | ![](docs/screenshots/clay-greeter.webp) |
+
+- Elegís usuario y sesión Wayland: Tab cambia el usuario y ↑ ↓ cambian la
+  sesión. Recuerda los últimos que usaste.
+- Lee los usuarios de `/etc/passwd` y las sesiones de `wayland-sessions`. Si
+  hay foto en AccountsService, la muestra.
+- Muestra la distribución de teclado, para que no te equivoques con la
+  contraseña. También responde mensajes extra de PAM, como un código o un
+  lector de huellas.
+- **Se viste solo como tu escritorio**: cada vez que cambiás el estilo, la
+  paleta o el fondo, el shell copia lo necesario a
+  `/var/lib/cassette-greeter/theme`, sin `sudo`.
+
+Requiere greetd, y Hyprland o sway para dibujar el greeter.
+
+```bash
+sudo ~/.config/quickshell/cassette/scripts/greeter-install.sh
+```
+
+El instalador:
+- Copia el shell a `/usr/local/share/cassette`, porque el usuario de greetd no
+  puede leer tu `~`.
+- Prepara `/var/lib/cassette-greeter` con tu distribución de teclado.
+- Apunta `/etc/greetd/config.toml` al greeter y guarda el anterior como
+  `config.toml.cassette-bak`.
+
+No activa ni desactiva gestores de inicio: te dice qué comando correr (por
+ejemplo `systemctl disable sddm && systemctl enable greetd`). Para verlo antes
+sin cerrar tu sesión, usá el modo demo; Esc sale:
+
+```bash
+CASSETTE_DEMO=1 qs -p /usr/local/share/cassette/greeter.qml
+```
+
+Después de actualizar cassette, volvé a correr el instalador. Para volver
+atrás:
+
+```bash
+sudo ~/.config/quickshell/cassette/scripts/greeter-install.sh --uninstall
+```
+
 ## IPC
 
 ```bash
@@ -190,6 +243,8 @@ tests/capture.sh            # todas las pantallas de los 8 estilos y sus paletas
 tests/dynamic.sh            # paleta dinámica con los fondos de ejemplo
 tests/record.sh             # docs/videos/tour.mp4
 tests/welcome.sh            # primer inicio, cada paso en cada estilo (RECORD=1: video)
+tests/greeter.sh            # greeter: estilos, protocolo de greetd y sincronización
+tests/greeter-launcher.sh   # el lanzador como lo corre greetd: sway, login y salida
 ```
 
 `CASSETTE_DEMO=1 qs -p .` arranca el shell con datos de prueba en cualquier

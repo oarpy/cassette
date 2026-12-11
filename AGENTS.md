@@ -30,6 +30,7 @@ Compositores soportados: **Hyprland** y **Umbriel**. En cualquier otro (o con
 
 ```
 shell.qml                 punto de entrada: compone los módulos
+greeter.qml               segundo punto de entrada: la pantalla de login de greetd
 config/Config.qml         configuración persistente (JSON, recarga en caliente)
 theme/
   Theme.qml               resuelve estilo + paleta en tokens animados
@@ -42,6 +43,8 @@ services/                 estado del sistema, sin UI
   Compositor.qml          fachada; backends/ Hyprland, Umbriel, Demo
   Audio, Brightness, Network, Bluetooth, Battery, Media, Notifs, Apps,
   Clipboard, Toggles, Power, Weather, Time, Panels
+  Greeter.qml             greetd: usuarios, sesiones, autenticación (solo greeter)
+  GreeterSync.qml         copia el aspecto del shell al tema del greeter
 components/               primitivas que se adaptan al estilo
   Surface, Btn, IconBtn, Toggle, Slider, Tile, Chip, Segmented, Progress,
   Reveal, MorphShape, Digit, TypeText, Txt, Icon(s)
@@ -50,10 +53,14 @@ modules/                  piezas del shell (cada una es una ventana o capa)
   desktop/ bar/ dock/ launcher/ controlcenter/ notifications/ osd/ lock/
   settings/ (+ pages/)    ventana de ajustes
   welcome/                guía del primer inicio (un Step por paso)
-  common/                 piezas compartidas entre módulos: StyleCard,
-                          PaletteSwatch, WallpaperPicker, Section, SettingRow…
+  greeter/                ventana y contenido del greeter
+  common/                 piezas compartidas entre módulos: LoginCard,
+                          StyleCard, PaletteSwatch, WallpaperPicker, Section…
 ipc/Ipc.qml               superficie IPC (`qs ipc call cassette …`)
+ipc/GreeterIpc.qml        IPC del greeter (`cassette-greeter`)
+greeter/cassette-greeter  lo ejecuta greetd: compositor mínimo + greeter
 matugen/                  config + plantilla para usar matugen desde afuera
+scripts/                  install.sh, greeter-install.sh
 tests/                    harness headless: capturas, video, matugen
 docs/                     capturas y videos generados por los tests
 assets/                   fuentes (OFL) y fondos de ejemplo
@@ -124,6 +131,9 @@ El foco del proyecto. Reglas:
 - **`Config` carga el JSON de forma asíncrona.** Antes de `Config.loaded`
   todas las propiedades valen su valor por defecto. Una decisión que se toma
   una sola vez (como abrir la bienvenida) tiene que esperar a `loaded`.
+- **En los tests, guardá el PID de lo que lances.** `qs` es un enlace, así que
+  el proceso se llama `quickshell` y `pkill -f "qs -p …"` no lo encuentra (ver
+  `stop_pid` en `tests/lib.sh`).
 - Para texto en color de acento usá `Theme.accentText`, no `Theme.accent`: hay
   paletas con acentos pensados para rellenos (el amarillo de Bloque) que no se
   leen sobre la superficie.
@@ -149,6 +159,8 @@ tests/capture.sh pixel clay      # solo algunos estilos
 tests/dynamic.sh                 # pipeline de matugen con los fondos de ejemplo
 tests/record.sh                  # video del recorrido: docs/videos/tour.mp4
 tests/welcome.sh                 # bienvenida: primer inicio, pasos y persistencia
+tests/greeter.sh                 # greeter: estilos, protocolo greetd, sincronización
+tests/greeter-launcher.sh        # greeter/cassette-greeter de punta a punta
 ```
 
 Los tests arrancan con `welcomeDone: true` para que la guía no tape las
@@ -163,6 +175,22 @@ cambio visual:
 3. Si el cambio es de movimiento, grabá con `tests/record.sh` y revisá cuadro
    a cuadro (`ffmpeg -ss … -vf fps=8,tile=4x3`).
 4. Revisá las advertencias que imprime `qml_errors` al final.
+
+## Greeter (greetd)
+
+- `greeter.qml` comparte todo el árbol con el shell pero no carga sus
+  módulos: solo `modules/greeter`, `Theme` y los servicios que necesita.
+  Nada del greeter puede depender de la sesión del usuario (Compositor,
+  Notifs, Media…).
+- greetd lo corre como su propio usuario, que no lee `~`. El tema llega por
+  `GreeterSync` a `/var/lib/cassette-greeter/theme` (de tu usuario, legible por
+  todos), y el greeter lo lee con `CASSETTE_CONFIG_DIR` apuntando ahí.
+- La autenticación vive en `services/Greeter.qml`: la UI solo llama
+  `login()` y `start()` y escucha `failed` y `readyToStart`. El modo demo
+  simula greetd. `tests/fake-greetd.py` habla el protocolo real para los
+  tests.
+- `login()` por IPC solo existe en modo demo: el socket nunca debe servir
+  para tipear una contraseña en un greetd real.
 
 ## Estilo de código
 
