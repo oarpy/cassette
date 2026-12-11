@@ -21,7 +21,7 @@
       # `nix develop` gives everything the headless test harness needs.
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {
-          packages = with pkgs; [ quickshell matugen sway grim wf-recorder ffmpeg dbus mesa ];
+          packages = with pkgs; [ quickshell matugen sway grim wf-recorder ffmpeg dbus mesa python3 ];
           shellHook = ''
             export MESA_EGL_VENDOR=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
             echo "cassette: tests/capture.sh · tests/dynamic.sh · tests/record.sh"

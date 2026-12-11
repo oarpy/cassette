@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Started by greetd as the greeter user (see scripts/greeter-install.sh).
+#
+# Runs a bare compositor whose only client is the cassette greeter and quits
+# with it: once the greeter hands the login to greetd, the compositor exits
+# and greetd starts the chosen session.
+#
+# Settings come from $CASSETTE_GREETER_STATE/greeter.env (written by the
+# installer): KB_LAYOUT, KB_VARIANT and COMPOSITOR (auto | hyprland | sway).
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+share="$(dirname "$here")"
+state="${CASSETTE_GREETER_STATE:-/var/lib/cassette-greeter}"
+
+KB_LAYOUT="" KB_VARIANT="" COMPOSITOR="auto"
+# shellcheck source=/dev/null
+[[ -r "$state/greeter.env" ]] && source "$state/greeter.env"
+
+export CASSETTE_GREETER_STATE="$state"
+export CASSETTE_CONFIG_DIR="$state/theme"
+export CASSETTE_CACHE_DIR="$state/theme"
+export CASSETTE_GREETER_KB="${KB_LAYOUT}${KB_VARIANT:+ ($KB_VARIANT)}"
+export QT_QPA_PLATFORM=wayland
+
+qs_bin="$(command -v qs || command -v quickshell || true)"
+[[ -n "$qs_bin" ]] || { echo "cassette-greeter: no encuentro quickshell (qs)" >&2; exit 1; }
+greeter="$qs_bin -p $share/greeter.qml"
+
+run="${XDG_RUNTIME_DIR:-/tmp}/cassette-greeter"
+mkdir -p "$run"
+
+if [[ "$COMPOSITOR" == auto ]]; then
+    if command -v Hyprland >/dev/null; then COMPOSITOR=hyprland
+    elif command -v sway >/dev/null; then COMPOSITOR=sway
+    else echo "cassette-greeter: necesito Hyprland o sway para dibujar el greeter" >&2; exit 1
+    fi
+fi
+
+case "$COMPOSITOR" in
+hyprland)
+    cat > "$run/hyprland.conf" <<EOF
+exec-once = $greeter; hyprctl dispatch exit
+input {
+    kb_layout = ${KB_LAYOUT:-us}
+    kb_variant = $KB_VARIANT
+}
+misc {
+    disable_hyprland_logo = true
+    disable_splash_rendering = true
+    force_default_wallpaper = 0
+}
+animations {
+    enabled = false
+}
+EOF
+    exec Hyprland --config "$run/hyprland.conf"
+    ;;
+sway)
+    cat > "$run/sway.conf" <<EOF
+input type:keyboard {
+    xkb_layout ${KB_LAYOUT:-us}
+    ${KB_VARIANT:+xkb_variant $KB_VARIANT}
+}
+exec "$greeter; swaymsg exit"
+EOF
+    exec sway --config "$run/sway.conf"
+    ;;
+*)
+    echo "cassette-greeter: compositor desconocido: $COMPOSITOR (usá hyprland o sway)" >&2
+    exit 1
+    ;;
+esac

@@ -1,0 +1,13 @@
+# matugen config for cassette.
+#
+#   matugen image ~/Pictures/Wallpapers/foo.png -c ~/.config/quickshell/cassette/matugen/config.toml
+#
+# Writes the scheme cassette watches; the shell recolours itself live.
+# Add your own [templates.*] entries below (GTK, terminal, editor…) so every
+# app follows the same wallpaper.
+
+[config]
+
+[templates.cassette]
+input_path = "./templates/cassette.json"
+output_path = "~/.cache/cassette/matugen.json"
