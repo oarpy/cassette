@@ -96,7 +96,11 @@ Singleton {
         easing.type: Easing.InOutCubic
     }
 
+    // Both guard against a missing target value, which only happens while the
+    // engine tears the singletons down (e.g. the greeter quitting after launch).
     function lerpColor(k) {
+        if (target[k] === undefined)
+            return "transparent";
         const a = Qt.color(from[k] ?? target[k]), b = Qt.color(target[k]), t = tween;
         if (t >= 1)
             return b;
@@ -104,6 +108,8 @@ Singleton {
     }
 
     function lerp(k) {
+        if (target[k] === undefined)
+            return 0;
         const a = from[k] ?? target[k], b = target[k];
         return a + (b - a) * tween;
     }
