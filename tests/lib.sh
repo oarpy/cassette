@@ -54,8 +54,13 @@ EOF
     log "sway headless en $WAYLAND_DISPLAY (${WIDTH}x${HEIGHT})"
 }
 
+# Processes are tracked by PID: `qs` is a symlink, so the running process is
+# named `quickshell` and a `pkill -f "qs -p …"` would never match it.
+SHELL_PID=""
+
 start_shell() {
     qs -p "$REPO" > "$RUN/shell.log" 2>&1 &
+    SHELL_PID=$!
     sleep "${BOOT_WAIT:-8}"
     if grep -aq "has crashed" "$RUN/shell.log"; then
         log "el shell se cayó:"; cat "$RUN/shell.log" >&2; exit 1
@@ -73,11 +78,36 @@ shot() {
 }
 
 qml_errors() {
-    grep -aE "WARN|ERROR" "$RUN/shell.log" | grep -avE "textinput|pipewire|DBus|FileView|dropped operation|Mpris|notification server|Registration will be attempted" || true
+    grep -aE "WARN|ERROR" "$RUN/shell.log" | grep -avE "textinput|pipewire|DBus|FileView|dropped operation|Mpris" || true
+}
+
+# stop_pid <pid>: terminate and wait until it is really gone.
+stop_pid() {
+    [[ -n "${1:-}" ]] || return 0
+    kill "$1" 2>/dev/null || true
+    while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+    wait "$1" 2>/dev/null || true
+}
+
+# stop_recorder <pid>: wf-recorder only stops when the next frame arrives, so
+# call it while something is still animating; TERM after 5 s just in case.
+stop_recorder() {
+    kill -INT "$1" 2>/dev/null || true
+    for _ in $(seq 25); do kill -0 "$1" 2>/dev/null || break; sleep 0.2; done
+    kill "$1" 2>/dev/null || true
+    wait "$1" 2>/dev/null || true
+}
+
+stop_shell() {
+    stop_pid "$SHELL_PID"
+    SHELL_PID=""
 }
 
 stop_all() {
-    pkill -f "qs -p $REPO" 2>/dev/null || true
+    stop_shell
+    [[ -n "${GREETER_PID:-}" ]] && stop_pid "$GREETER_PID"
+    [[ -n "${FAKE_GREETD_PID:-}" ]] && stop_pid "$FAKE_GREETD_PID"
+    pkill -f "(qs|quickshell) -p $REPO" 2>/dev/null || true
     pkill -f "sway -c $RUN/sway.conf" 2>/dev/null || true
     pkill -f "dbus-daemon --session --address=unix:path=$XDG_RUNTIME_DIR/bus" 2>/dev/null || true
 }

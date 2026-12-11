@@ -45,7 +45,7 @@ ipc closeWelcome; sleep 1.5
 SETTLE=0.5 shot "welcome-closed"
 
 if [[ -n "${rec:-}" ]]; then
-    kill -INT "$rec"; wait "$rec" || true
+    stop_recorder "$rec"
     ffmpeg -loglevel error -y -i "$RUN/welcome.mkv" -c:v libx264 -preset veryslow -crf 30 -pix_fmt yuv420p \
         -movflags +faststart -vf "scale=1280:-2" "$VIDEO_DIR/welcome.mp4"
     log "video: $VIDEO_DIR/welcome.mp4 ($(du -h "$VIDEO_DIR/welcome.mp4" | cut -f1))"
@@ -59,8 +59,7 @@ else
 fi
 
 # Second start: the wizard must stay closed (guards the config-load race).
-pkill -f "qs -p $REPO" || true
-while pgrep -f "qs -p $REPO" >/dev/null; do sleep 0.2; done
+stop_shell
 sleep 1   # let D-Bus release the notification server name
 start_shell
 if status | grep -q '"welcome":false'; then

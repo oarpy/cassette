@@ -39,8 +39,7 @@ sleep 1.5
 step unlock
 sleep 1.5
 
-kill -INT "$rec"
-wait "$rec" || true
+stop_recorder "$rec"
 
 # Re-encode to a small, widely playable MP4.
 ffmpeg -loglevel error -y -i "$raw" -c:v libx264 -preset veryslow -crf 30 -pix_fmt yuv420p -movflags +faststart -vf "scale=1280:-2" "$VIDEO_DIR/tour.mp4"
