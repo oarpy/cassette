@@ -49,7 +49,9 @@ modules/                  piezas del shell (cada una es una ventana o capa)
   wallpaper/ (+ decor/)   fondo generativo por estilo
   desktop/ bar/ dock/ launcher/ controlcenter/ notifications/ osd/ lock/
   settings/ (+ pages/)    ventana de ajustes
-  common/                 widgets compartidos entre módulos
+  welcome/                guía del primer inicio (un Step por paso)
+  common/                 piezas compartidas entre módulos: StyleCard,
+                          PaletteSwatch, WallpaperPicker, Section, SettingRow…
 ipc/Ipc.qml               superficie IPC (`qs ipc call cassette …`)
 matugen/                  config + plantilla para usar matugen desde afuera
 tests/                    harness headless: capturas, video, matugen
@@ -77,7 +79,8 @@ modules  →  components  →  theme  →  config
 3. **Los servicios no dibujan.** Exponen estado y funciones. Cada servicio
    funciona en modo demo (`Config.demo`) con datos fijos y deterministas.
 4. **Los módulos se comunican por servicios**, nunca entre sí. Abrir o cerrar
-   paneles pasa por `Panels`.
+   paneles pasa por `Panels`. Lo que dos módulos necesitan dibujar igual (la
+   tarjeta de un estilo, una fila de ajustes) va a `modules/common`.
 5. **El compositor está detrás de `Compositor`.** Los backends se cargan con
    `LazyLoader`, así el módulo de Hyprland nunca se toca en Umbriel y viceversa.
    Contrato: `workspaces`, `activeTitle`, `activeAppId`, `switchTo()`,
@@ -103,6 +106,9 @@ El foco del proyecto. Reglas:
   que dependan de otros singletons: hace caer Quickshell 0.3. Usá un tween
   explícito (ver `Theme.qml`). En `Item`s comunes, `Behavior` está bien.
 - Listas: usá transiciones `add`, `remove` y `displaced` para que nada salte.
+- **Entradas escalonadas** dentro de una página: un solo driver `0→1` y cada
+  elemento lee su tramo según su orden (ver `Step.at(i)` en `modules/welcome`).
+  Es más barato y más fácil de cuantizar para Píxel que una animación por item.
 
 ## Trampas conocidas de QML
 
@@ -115,6 +121,12 @@ El foco del proyecto. Reglas:
 - Los archivos cargados por URL (`Loader { source }`) no ven tipos de su
   carpeta: importá el módulo `qs.*` explícitamente.
 - `Surface` no tiene `border.*`; usá `borderColor` y `borderWidth`.
+- **`Config` carga el JSON de forma asíncrona.** Antes de `Config.loaded`
+  todas las propiedades valen su valor por defecto. Una decisión que se toma
+  una sola vez (como abrir la bienvenida) tiene que esperar a `loaded`.
+- Para texto en color de acento usá `Theme.accentText`, no `Theme.accent`: hay
+  paletas con acentos pensados para rellenos (el amarillo de Bloque) que no se
+  leen sobre la superficie.
 
 ## Cómo agregar un estilo
 
@@ -136,7 +148,11 @@ tests/capture.sh                 # todas las pantallas de los 8 estilos + paleta
 tests/capture.sh pixel clay      # solo algunos estilos
 tests/dynamic.sh                 # pipeline de matugen con los fondos de ejemplo
 tests/record.sh                  # video del recorrido: docs/videos/tour.mp4
+tests/welcome.sh                 # bienvenida: primer inicio, pasos y persistencia
 ```
+
+Los tests arrancan con `welcomeDone: true` para que la guía no tape las
+capturas; `FIRST_RUN=1` la deja abrirse.
 
 Sin GPU, exportá `MESA_EGL_VENDOR` apuntando al `50_mesa.json` de Mesa para
 renderizar con llvmpipe (con `nix develop` ya queda listo). Después de cada

@@ -25,6 +25,18 @@ Funciona sobre **Hyprland** y **Umbriel**.
 Las cuatro paletas de cada estilo están en `docs/screenshots/<estilo>-paletas.webp`.
 El recorrido animado completo está en [`docs/videos/tour.mp4`](docs/videos/tour.mp4).
 
+### Primer inicio
+
+La primera vez que arranca, cassette abre una guía de bienvenida
+([video](docs/videos/welcome.mp4)):
+
+![Los seis pasos de la bienvenida](docs/screenshots/bienvenida-pasos.webp)
+
+| | | | |
+|---|---|---|---|
+| ![](docs/screenshots/expressive-bienvenida.webp) | ![](docs/screenshots/pill-bienvenida.webp) | ![](docs/screenshots/glass-bienvenida.webp) | ![](docs/screenshots/block-bienvenida.webp) |
+| ![](docs/screenshots/terminal-bienvenida.webp) | ![](docs/screenshots/y2k-bienvenida.webp) | ![](docs/screenshots/pixel-bienvenida.webp) | ![](docs/screenshots/clay-bienvenida.webp) |
+
 ### Paleta dinámica (matugen)
 
 ![Paleta dinámica](docs/screenshots/dinamica.webp)
@@ -35,6 +47,10 @@ papel, Cristal lo usa como luz detrás del vidrio.
 
 ## Qué incluye
 
+- **Bienvenida** en el primer inicio: una guía de seis pasos para elegir estilo,
+  paleta y fondo, acomodar barra, dock y animaciones, y copiar los atajos para
+  tu compositor. Todo se aplica en vivo detrás de la guía. Se puede volver a
+  abrir desde Ajustes → Acerca de o con `ipc call cassette welcome`.
 - **Barra**: en islas o de lado a lado, arriba, abajo o a la izquierda según el
   estilo (o fijada por vos). Espacios de trabajo, ventana activa, reloj con
   dígitos que ruedan, velocidad de red, bandeja del sistema y estado.
@@ -137,6 +153,7 @@ qs -c cassette ipc call cassette setStyle pixel
 qs -c cassette ipc call cassette setPalette 2    # 0..3 o "dynamic"
 qs -c cassette ipc call cassette setWallpaper ~/Pictures/Wallpapers/x.png
 qs -c cassette ipc call cassette status
+qs -c cassette ipc call cassette welcome        # volver a abrir la bienvenida
 ```
 
 ## Paletas y matugen
@@ -172,6 +189,7 @@ nix develop
 tests/capture.sh            # todas las pantallas de los 8 estilos y sus paletas
 tests/dynamic.sh            # paleta dinámica con los fondos de ejemplo
 tests/record.sh             # docs/videos/tour.mp4
+tests/welcome.sh            # primer inicio, cada paso en cada estilo (RECORD=1: video)
 ```
 
 `CASSETTE_DEMO=1 qs -p .` arranca el shell con datos de prueba en cualquier
