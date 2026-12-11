@@ -14,8 +14,8 @@ Item {
     id: root
 
     property bool exiting: false
-    property string error: ""
     property bool busy: false
+    property string password: ""
     readonly property bool split: Theme.style.lock === "split"
     readonly property string user: Config.demo ? "usuario" : (Quickshell.env("USER") || "usuario")
 
@@ -26,7 +26,7 @@ Item {
     property real enter: 0
     Component.onCompleted: {
         enterAnim.start();
-        input.forceActiveFocus();
+        card.focusInput();
     }
     NumberAnimation { id: enterAnim; target: root; property: "enter"; from: 0; to: 1; duration: Theme.slow * 1.5; easing.type: Easing.OutCubic }
 
@@ -41,10 +41,10 @@ Item {
         onFinished: root.exitFinished()
     }
 
-    function submit() {
-        if (busy || input.text === "")
+    function submit(text) {
+        if (busy)
             return;
-        error = "";
+        password = text;
         busy = true;
         if (Config.demo) {
             demoCheck.restart();
@@ -55,9 +55,8 @@ Item {
 
     function fail(msg) {
         busy = false;
-        error = msg;
-        input.text = "";
-        shake.restart();
+        password = "";
+        card.fail(msg);
     }
 
     Timer {
@@ -65,7 +64,7 @@ Item {
         interval: 650
         onTriggered: {
             root.busy = false;
-            if (input.text === "mal")
+            if (root.password === "mal")
                 root.fail("Contraseña incorrecta");
             else
                 root.unlocked();
@@ -78,9 +77,10 @@ Item {
         config: "login"
         onResponseRequiredChanged: {
             if (responseRequired)
-                respond(input.text);
+                respond(root.password);
         }
         onCompleted: result => {
+            root.password = "";
             if (result === PamResult.Success)
                 root.unlocked();
             else
@@ -122,7 +122,8 @@ Item {
 
         ClockFace {
             x: root.split ? 0 : (parent.width - width) / 2
-            scale_: 1.1
+            // Short screens (≤ 800 px) get a smaller clock so the card fits below.
+            scale_: root.height > 800 ? 1.1 : 0.85
         }
 
         Row {
@@ -152,123 +153,19 @@ Item {
     }
 
     // ----- login card ---------------------------------------------------------------
-    Surface {
+    LoginCard {
         id: card
 
-        width: 400
-        height: cardCol.implicitHeight + 52
-        x: root.split ? root.width - width - 120 + shakeX : (root.width - width) / 2 + shakeX
-        y: root.split ? (root.height - height) / 2 : root.height * 0.6
+        x: root.split ? root.width - width - 120 : (root.width - width) / 2
+        // Below the clock block, but never past the bottom edge on short screens.
+        y: root.split ? (root.height - height) / 2
+            : Math.min(Math.max(root.height * 0.6, hero.y + hero.height + 24), root.height - height - 40)
         opacity: root.enter
         scale: 0.94 + 0.06 * root.enter
-
-        property real shakeX: 0
-        SequentialAnimation {
-            id: shake
-            NumberAnimation { target: card; property: "shakeX"; to: -18; duration: 50 }
-            NumberAnimation { target: card; property: "shakeX"; to: 16; duration: 70 }
-            NumberAnimation { target: card; property: "shakeX"; to: -10; duration: 60 }
-            NumberAnimation { target: card; property: "shakeX"; to: 6; duration: 50 }
-            NumberAnimation { target: card; property: "shakeX"; to: 0; duration: 50 }
-        }
-
-        Column {
-            id: cardCol
-
-            x: 26; y: 26
-            width: parent.width - 52
-            spacing: 14
-
-            Item {
-                width: 84
-                height: 84
-                anchors.horizontalCenter: parent.horizontalCenter
-
-                MorphShape {
-                    anchors.fill: parent
-                    visible: Theme.style.morph
-                    shape: root.busy ? "burst" : root.error ? "pentagon" : "cookie12"
-                    color: Theme.accentSoft
-                    spin: root.busy
-                    spinDuration: 2400
-                }
-                Surface {
-                    anchors.fill: parent
-                    visible: !Theme.style.morph
-                    level: "soft"
-                    elevated: false
-                    radius: Math.min(Theme.radiusControl * 1.6, 42)
-                }
-                Icon {
-                    anchors.centerIn: parent
-                    name: "user"
-                    size: 38
-                    strokeWidth: 1.8
-                    color: Theme.accentSoftFg
-                }
-            }
-
-            Txt {
-                anchors.horizontalCenter: parent.horizontalCenter
-                role: "headline"
-                font.pixelSize: Math.round(26 * Math.max(0.75, Theme.style.displayScale))
-                text: root.user
-            }
-
-            Surface {
-                width: parent.width
-                height: 54
-                level: "high"
-                elevated: false
-                inset: true
-                radius: Math.min(Theme.radiusControl, 27)
-                borderColor: root.error ? Theme.danger : Theme.outline
-
-                TextInput {
-                    id: input
-
-                    anchors.left: parent.left
-                    anchors.leftMargin: 18
-                    anchors.right: go.left
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    echoMode: TextInput.Password
-                    passwordCharacter: Theme.style.key === "terminal" ? "*" : "●"
-                    color: Theme.text
-                    font.family: Theme.fontBody
-                    font.pixelSize: 17
-                    enabled: !root.busy
-                    onAccepted: root.submit()
-
-                    Txt {
-                        visible: input.text === ""
-                        anchors.verticalCenter: parent.verticalCenter
-                        role: "body"
-                        color: Theme.textMuted
-                        text: root.busy ? "Verificando…" : "Contraseña"
-                    }
-                }
-
-                IconBtn {
-                    id: go
-                    anchors.right: parent.right
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: "arrowRight"
-                    variant: "filled"
-                    size: 42
-                    tooltip: "Desbloquear"
-                    onClicked: root.submit()
-                }
-            }
-
-            Txt {
-                anchors.horizontalCenter: parent.horizontalCenter
-                role: "label"
-                color: root.error ? Theme.danger : Theme.textMuted
-                text: root.error || (Config.demo ? "Demo: cualquier contraseña desbloquea, «mal» falla" : "O usá el lector de huellas")
-            }
-        }
+        name: root.user
+        busy: root.busy
+        hint: Config.demo ? "Demo: cualquier contraseña desbloquea, «mal» falla" : "O usá el lector de huellas"
+        onSubmitted: text => root.submit(text)
     }
 
     // ----- footer -------------------------------------------------------------------------
