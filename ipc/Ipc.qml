@@ -29,7 +29,7 @@ Scope {
         }
         function matugen(path: string): void { Matugen.generate(path); }
         function status(): string {
-            return JSON.stringify({ style: Config.style, palette: Config.palette, backend: Compositor.backend, matugen: Matugen.ready });
+            return JSON.stringify({ style: Config.style, palette: Config.palette, backend: Compositor.backend, matugen: Matugen.ready, welcome: Panels.welcome });
         }
 
         // Panels
@@ -39,6 +39,11 @@ Scope {
         function settings(page: string): void { Panels.openSettings(page || "style"); }
         function closeSettings(): void { Panels.settings = false; }
         function closeAll(): void { Panels.closeAll(); }
+
+        // First-run wizard: reopen it, or jump to a step (0–5).
+        function welcome(): void { Panels.openWelcome(0); }
+        function welcomeStep(index: int): void { Panels.openWelcome(index); }
+        function closeWelcome(): void { Panels.finishWelcome(); }
 
         // Session
         function lock(): void { Power.lock(); }

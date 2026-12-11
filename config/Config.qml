@@ -22,6 +22,10 @@ Singleton {
     // screenshots, recordings and development outside a real session.
     readonly property bool demo: Quickshell.env("CASSETTE_DEMO") === "1"
 
+    // True once config.json has been read (or found missing). Values read
+    // before that are the defaults, so one-shot decisions must wait for it.
+    property bool loaded: false
+
     // Appearance
     property alias style: adapter.style
     property alias palette: adapter.palette
@@ -49,6 +53,9 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowNotifications: adapter.lockShowNotifications
 
+    // First run
+    property alias welcomeDone: adapter.welcomeDone
+
     function set(key, value) {
         adapter[key] = value;
     }
@@ -63,9 +70,11 @@ Singleton {
         blockLoading: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
+        onLoaded: root.loaded = true
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();
+            root.loaded = true;
         }
 
         JsonAdapter {
@@ -96,6 +105,9 @@ Singleton {
             property int popupTimeout: 6
             property bool lockShowMedia: true
             property bool lockShowNotifications: true
+
+            // Flipped once the welcome wizard is finished or skipped.
+            property bool welcomeDone: false
         }
     }
 }

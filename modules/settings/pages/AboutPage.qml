@@ -25,6 +25,11 @@ Column {
         SettingRow { label: "matugen"; Txt { role: "mono"; text: Matugen.ready ? "listo" : "sin generar" } }
         SettingRow { label: "Configuración"; Txt { role: "mono"; text: Config.dir.replace(Config.home, "~") + "/config.json" } }
         SettingRow { label: "Modo demo"; Txt { role: "mono"; text: Config.demo ? "activado" : "apagado" } }
+        SettingRow {
+            label: "Guía de bienvenida"
+            sub: "La que aparece en el primer inicio: estilo, colores, disposición y atajos."
+            Btn { variant: "tonal"; icon: "sparkles"; text: "Abrir"; onClicked: Panels.openWelcome(0) }
+        }
     }
 
     Section {
@@ -33,7 +38,7 @@ Column {
 
         SettingRow {
             label: "Atajos de teclado"
-            sub: "qs -c cassette ipc call cassette launcher | controlCenter | clipboard | lock | nextStyle | nextPalette | setStyle <clave> | setWallpaper <ruta> | volume 0.05 | brightness -0.05"
+            sub: "qs -c cassette ipc call cassette launcher | controlCenter | clipboard | lock | welcome | nextStyle | nextPalette | setStyle <clave> | setWallpaper <ruta> | volume 0.05 | brightness -0.05"
             stacked: true
             Item { width: 1; height: 1 }
         }

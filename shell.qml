@@ -16,13 +16,14 @@ import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.lock
 import qs.modules.settings
+import qs.modules.welcome
 import qs.ipc
 
 // cassette — a themeable Quickshell desktop shell.
 //
 // Layers, bottom to top: wallpaper + desktop widgets, bar and dock,
 // notification popups and OSD, launcher and control center overlays, the lock
-// screen and the settings window. See AGENTS.md for the architecture.
+// screen, the settings window and the first-run welcome wizard. See AGENTS.md for the architecture.
 ShellRoot {
     // Touch the font singleton early so every family is registered before the
     // first frame.
@@ -37,5 +38,6 @@ ShellRoot {
     ControlCenter {}
     LockScreen {}
     SettingsWindow {}
+    Welcome {}
     Ipc {}
 }
