@@ -1,0 +1,7 @@
+# Quickshell tooling (generated when .qmlls.ini exists)
+.qmlls.ini
+# Raw recordings, keep only the re-encoded MP4s
+docs/videos/*.mkv
+# Nix
+result
+result-*
